@@ -6,6 +6,7 @@ It reads whatever the other toolkit commands left in the reports folder (each pa
   functional     reports/results.xml + the test case sheet        (/qa-toolkit:automate)
   cross-browser  reports/browsers/run.json                        (/qa-toolkit:browsers)
   accessibility  reports/a11y*/a11y-results.json                  (/qa-toolkit:a11y)
+  visual         reports/visual*/visual-results.json              (/qa-toolkit:visual)
   load           reports/load/**/results*.json                    (/qa-toolkit:load)
   security       reports/security/results.json                    (/qa-toolkit:security)
   bugs           reports/bugs/bugs.json (filed Jira keys)         (/qa-toolkit:bug)
@@ -204,6 +205,44 @@ def accessibility(reports, conf, out_dir):
     settle(a)
     a["headline"] = {"block": "Problems that block some people completely", "risk": "Serious problems for some people",
                      "pass": "No critical or serious problems found"}[a["status"]]
+    return a
+
+
+def visual(reports, conf, out_dir):
+    a = area("visual", "Visual", "🖼️")
+    files = sorted(glob.glob(os.path.join(reports, "visual*", "visual-results.json")))
+    if not files:
+        return a
+    counts, compared = {}, 0
+    for fpath in files:
+        with open(fpath) as f:
+            data = json.load(f)
+        when = parse_when(data.get("started"))
+        a["when"] = min(filter(None, [a["when"], when])) if (a["when"] or when) else None
+        for r in data.get("results", []):
+            st = r.get("status")
+            counts[st] = counts.get(st, 0) + 1
+            label = "%s (%s)" % (r.get("page"), r.get("size"))
+            if st in ("Changed", "Size changed"):
+                a["risks"].append("%s looks different from its baseline (%s, %.3f %% of the page) - not reviewed yet: approve it or report it as a bug"
+                                  % (label, st.lower(), r.get("changed_pct", 0)))
+            elif st == "Could not open":
+                a["risks"].append("%s could not be opened, so it was not compared" % label)
+            elif st == "Approved":
+                a["notes"].append("%s changed and was approved by a person%s" % (label, ": " + r["approved_reason"] if r.get("approved_reason") else ""))
+            if st in ("Same", "Changed", "Size changed", "Approved"):
+                compared += 1
+        rep = os.path.join(os.path.dirname(fpath), "visual-report.html")
+        if os.path.isfile(rep) and not a["report"]:
+            a["report"] = link(rep, out_dir)
+    if not compared:
+        a["risks"].append("Only baselines were saved - nothing was compared yet (run the visual check again after the change)")
+    a["numbers"] = ["%d screenshot%s" % (sum(counts.values()), "" if sum(counts.values()) == 1 else "s")] + \
+                   ["%d %s" % (counts[k], k.lower()) for k in ("Changed", "Size changed", "Could not open", "Approved", "Same", "New") if counts.get(k)]
+    settle(a)
+    a["headline"] = {"risk": "Look changes waiting for a person to review" if counts.get("Changed") or counts.get("Size changed")
+                     else ("Not every page could be compared" if compared else "Baselines saved, nothing compared yet"),
+                     "pass": "Every page looks as expected (or the change was approved)"}.get(a["status"], "")
     return a
 
 
@@ -443,7 +482,7 @@ def main():
     title = args.title or "Release check"
 
     areas = [functional(args.cases, args.reports, conf, out_dir), api(args.reports, conf, out_dir), browsers(args.reports, conf, out_dir, args.cases),
-             accessibility(args.reports, conf, out_dir), load(args.reports, conf, out_dir), security(args.reports, conf, out_dir)]
+             accessibility(args.reports, conf, out_dir), visual(args.reports, conf, out_dir), load(args.reports, conf, out_dir), security(args.reports, conf, out_dir)]
     stale(areas, conf)
     filed, jira_base = bugs_filed(args.reports)
     page, result = build(title, args.release, areas, conf, filed, jira_base)

@@ -26,6 +26,7 @@ shows every test case in words anyone can understand: what passed, what failed, 
 | `/qa-toolkit:smart` | Smart regression: from release notes or changed files, picks only the affected tests (with the reason), plus smoke tests. | `reports/smart/tests.txt` + the pytest command |
 | `/qa-toolkit:explore` | Exploratory agent: walks the app read-only (links + tabs) and reports crashes, 5xx, failed calls, broken links / images, slow pages, "undefined" / "NaN" on screen. | `reports/explore/explore-report.html` |
 | `/qa-toolkit:data` | Test data: realistic rows + edge cases as CSV / Excel; tracks what tests create; safe cleanup (dry run first, tracked records only). | `test_data/generated/`, `test_data/created.jsonl` |
+| `/qa-toolkit:visual` | Visual regression: screenshots of key pages (desktop + phone) compared pixel by pixel with saved baselines. Each change: before / now / difference in red, a wipe slider, where it is. Read-only; a change becomes the new baseline only when **you** approve it. | `reports/visual/visual-report.html`, `visual/baseline/` |
 | `/qa-toolkit:security` | Safe security checks on QA/staging: HTTPS & headers, cookies, who-can-see-what, bad input (XSS/SQL), login rate limits. Each problem gets a severity and a fix. Not a full pen-test. | `reports/security/security-report.html` |
 
 **The reports** (`reports/report.html` and `reports/report.xlsx`):
@@ -53,6 +54,10 @@ checks automation cannot do.
 the blockers and risks in plain words, each area's numbers with a link to its full report, Jira links for filed bugs,
 sign-off lines and Print / PDF - plus `release-summary.md` to paste into Slack, Teams or email.
 
+**The visual report** (`reports/visual/visual-report.html`): *NO CHANGES / CHANGES TO REVIEW / ALL CHANGES APPROVED*,
+a card per changed screenshot with before / now / difference (changed area outlined in red), a slider to wipe between
+before and now, where on the page the change is, and the command to approve it or report it as a bug.
+
 **The security report** (`reports/security/security-report.html`): *PASSED / NEEDS FIXES / NOT SAFE YET*,
 each problem with a severity (High / Medium / Low), what it means for users and how to fix it,
 and an honest list of what was **not** tested.
@@ -68,7 +73,7 @@ project's `qa-toolkit.yaml`. Anything else - including production - is refused.
 3. **Python 3.9+ and Node.js** (Node runs the Playwright browser for the AI).
 4. The Python packages and the browser:
    ```bash
-   python3 -m pip install pyyaml openpyxl pytest playwright locust requests
+   python3 -m pip install pyyaml openpyxl pytest playwright locust requests pillow
    python3 -m playwright install chromium
    ```
    For cross-browser tests also: `python3 -m playwright install firefox webkit`
@@ -80,7 +85,7 @@ In Claude Code, type:
 /plugin install qa-toolkit --marketplace kishore543/qa-toolkit
 ```
 Then **restart Claude Code** (type `/exit` and start `claude` again) - commands load at start-up.
-Type `/qa-toolkit:` and you should see the fifteen commands.
+Type `/qa-toolkit:` and you should see the sixteen commands.
 
 **Get the latest version later:** `/plugin marketplace update kishore-qa`, then restart.
 
@@ -143,6 +148,14 @@ Accessibility (read-only, safe on QA):
 /qa-toolkit:a11y      Login, dashboard and settings pages on https://staging.example.com
 ```
 Pages behind a login use a saved sign-in (`--state`) that you make by signing in yourself once.
+
+Visual check (read-only, safe on QA - first run saves the baselines, later runs compare):
+```
+/qa-toolkit:visual    Login, dashboard and settings pages on https://staging.example.com - desktop and phone
+```
+A change is never accepted by itself: look at the report, then approve what was meant
+(`visual_check.py --approve dashboard-phone --reason "new menu"`) and commit `visual/baseline/`.
+Practice: `python3 demo/visual_demo_app.py` is a small site where you switch on 8 look-changes at `/_demo`.
 
 API tests (ask the developers for the OpenAPI / Swagger file first):
 ```
@@ -213,6 +226,9 @@ Filing every failed test straight from pytest is still possible with the compani
 | Accessibility page shows `ended on .../login - signed in?` | The page needs a login: make a saved sign-in with `a11y_check.py --save-state .auth/state.json <login URL>` and pass `--state` |
 | `bug_file.py` says `.env is missing JIRA_...` | Add your Jira login to the `.env` named in `qa-toolkit.yaml` (`jira: env_file:`) yourself |
 | Jira says 400 on priority | The project hides the Priority field - the bug is filed without it automatically |
+| Visual check: every run says Changed on a page you did not change | A part changes on every visit (clock, avatar, random tip) - add `--mask "<selector>"`, or mask its container if it changes size |
+| Visual check: a page shows New again | Its name changed - keep `Name=URL` exactly the same between runs |
+| `No module named 'PIL'` | `python3 -m pip install pillow` |
 | Install fails with "repository not found" | You don't have access to the private repo yet - ask Kishore |
 
 ## For the maintainer

@@ -1,6 +1,6 @@
 ---
 name: release
-description: Release readiness (go / no-go) dashboard - combines every qa-toolkit result (functional tests, cross-browser, accessibility, load, security, filed bugs) into one page that says READY TO RELEASE / READY WITH RISKS / NOT READY, lists the blockers and risks, links each full report, and gives a short summary to paste into chat or email. Use when someone asks "can we release?", "is it ready?", go/no-go, release sign-off, a release / test summary report, or a QA status for a sprint.
+description: Release readiness (go / no-go) dashboard - combines every qa-toolkit result (functional tests, cross-browser, accessibility, visual, load, security, filed bugs) into one page that says READY TO RELEASE / READY WITH RISKS / NOT READY, lists the blockers and risks, links each full report, and gives a short summary to paste into chat or email. Use when someone asks "can we release?", "is it ready?", go/no-go, release sign-off, a release / test summary report, or a QA status for a sprint.
 ---
 
 # Release readiness (QA engineer style)
@@ -19,6 +19,7 @@ Paths: the toolkit folder is two levels above this skill's folder.
 | Functional tests | `reports/results.xml` + the test case sheet (`--cases`) | `/qa-toolkit:automate` |
 | Cross-browser | `reports/browsers/run.json` | `/qa-toolkit:browsers` |
 | Accessibility | `reports/a11y*/a11y-results.json` (all of them) | `/qa-toolkit:a11y` |
+| Visual | `reports/visual*/visual-results.json` (all of them) | `/qa-toolkit:visual` |
 | Load | `reports/load/**/results*.json` (biggest run per journey) | `/qa-toolkit:load` |
 | Security | `reports/security/results.json` | `/qa-toolkit:security` |
 | Bugs filed | `reports/bugs/bugs.json` (Jira keys + links) | `/qa-toolkit:bug` |
@@ -29,7 +30,8 @@ Paths: the toolkit folder is two levels above this skill's folder.
   load FAILED; a High security finding.
 - **Risk:** possible app bugs on lower-priority cases; failures not checked yet; tests that need
   fixing; high-priority test cases not tested; browser-only failures; serious accessibility
-  problems; load not clear; Medium security findings; any result older than 7 days.
+  problems; screenshots that look different and are not reviewed yet (approved ones are fine), pages the
+  visual check could not open, or only baselines saved; load not clear; Medium security findings; any result older than 7 days.
 - **Overall:** any blocker -> NOT READY. Any risk, or a required area not tested -> READY WITH RISKS.
   Otherwise READY TO RELEASE.
 - Teams can change the rules in `qa-toolkit.yaml`:

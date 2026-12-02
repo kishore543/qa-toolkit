@@ -30,6 +30,13 @@ blocked_hosts:
   - example.com
   - www.example.com
 
+# Visual check (/qa-toolkit:visual, optional): parts that change on every visit, covered with a grey box
+# so they never cause false alarms. CSS selectors. No secrets here either.
+# visual:
+#   mask:
+#     - ".clock"
+#     - "img.avatar"
+
 # Jira, for /qa-toolkit:bug (optional). No secrets here - the login goes in .env:
 #   JIRA_BASE_URL=https://your-company.atlassian.net
 #   JIRA_EMAIL=you@company.com
