@@ -89,6 +89,11 @@ Type `/qa-toolkit:` and you should see the sixteen commands.
 
 **Get the latest version later:** `/plugin marketplace update kishore-qa`, then restart.
 
+**Second plugin in the same marketplace - feature research** (optional, for product / UX questions):
+`/plugin install feature-research@kishore-qa`, restart, then `/feature-research <a feature>`.
+It compares how free / public products do a feature and recommends the simplest version for your customers.
+See [plugins/feature-research/README.md](plugins/feature-research/README.md).
+
 ## Set up a project (once per project)
 
 In the root folder of the project you are testing, create `qa-toolkit.yaml`:

@@ -9,6 +9,11 @@
       "name": "qa-toolkit",
       "source": "./",
       "description": "QA skills: test plan, test cases, Playwright automation, API testing from OpenAPI, self-heal, cross-browser testing (Chrome, Firefox, Safari, Edge, mobile screens), accessibility (WCAG 2.1/2.2 AA: axe-core, keyboard, reflow), visual regression (screenshot baselines, pixel diff, approve changes), Jira-ready bug reports (dry run first, no duplicates), release go/no-go dashboard, flaky test tracker, smart regression, exploratory agent, test data generator + cleanup, load testing (up to 100 users), safe security checks, plain-language HTML + Excel reports, with a safety guard that only allows test sites"
+    },
+    {
+      "name": "feature-research",
+      "source": "./plugins/feature-research",
+      "description": "Feature research: how do other free / public products do this feature, and what is the simplest version for OUR customers? Public pages only, read-only evidence with sources, a scored comparison, Must / Nice / Skip fit to your customer profile, and a recommended flow with screen sketches, product-owner questions and QA test ideas"
     }
   ]
 }

@@ -1,0 +1,9 @@
+{
+  "name": "feature-research",
+  "version": "0.1.0",
+  "description": "Feature research: for one feature, find free / public products that already have it, collect evidence from their public pages (read-only, robots.txt respected), compare the patterns with a fixed rubric, fit them to your own customer profile (Must / Nice / Skip), and recommend the simplest design with a flow, screen sketches, product-owner questions and QA test ideas - one offline HTML report with every source cited",
+  "author": {
+    "name": "Kishore"
+  },
+  "keywords": ["ux", "competitor research", "feature benchmarking", "product design", "qa"]
+}
